@@ -43,10 +43,10 @@ export default function App() {
   function createGroup(name, names) {
     const g = { id: uid(), name, members: names.map((n) => ({ id: uid(), name: n })), expenses: [], settlements: [] };
     setData((d) => ({ groups: [...d.groups, g], activeId: g.id }));
-    setShowModal(false); notify(`"${name}" group ban gaya.`);
+    setShowModal(false); notify(`Group "${name}" created.`);
   }
   function deleteGroup() {
-    if (!confirm(`"${group.name}" group aur uske saare expenses delete kar dein?`)) return;
+    if (!confirm(`Delete group "${group.name}" and all its expenses?`)) return;
     setData((d) => { const groups = d.groups.filter((g) => g.id !== gid); return { groups, activeId: groups[0]?.id || null }; });
     notify('Group deleted.');
   }
@@ -57,23 +57,23 @@ export default function App() {
   function addMember(raw) {
     const name = raw.trim();
     if (!name) return false;
-    if (nameTaken(name)) { notify('Ye naam group mein pehle se hai.'); return false; }
+    if (nameTaken(name)) { notify('This name already exists in the group.'); return false; }
     patchGroup((g) => ({ ...g, members: [...g.members, { id: uid(), name }] }));
     notify(`${name} added.`); return true;
   }
   function renameMember(id, raw) {
     const name = raw.trim();
-    if (!name) { notify('Naam khaali nahi ho sakta.'); return false; }
-    if (nameTaken(name, id)) { notify('Ye naam group mein pehle se hai.'); return false; }
+    if (!name) { notify('Name cannot be empty.'); return false; }
+    if (nameTaken(name, id)) { notify('This name already exists in the group.'); return false; }
     patchGroup((g) => ({ ...g, members: g.members.map((m) => (m.id === id ? { ...m, name } : m)) }));
     notify('Name updated everywhere.'); return true;
   }
   function removeMember(m) {
     const linked = group.expenses.filter((e) => e.paidBy === m.id || (e.participants || []).includes(m.id) || (e.shares || {})[m.id] > 0).length;
     const inPay = (group.settlements || []).some((s) => s.from === m.id || s.to === m.id);
-    if (linked || inPay) { notify(`${m.name} ${linked} expense${linked === 1 ? '' : 's'}${inPay ? ' / payments' : ''} se juda hai. Pehle unhe edit ya delete karo.`); return; }
-    if (group.members.length <= 2) { notify('Group mein kam se kam 2 members rehne chahiye.'); return; }
-    if (!confirm(`${m.name} ko group se hata dein?`)) return;
+    if (linked || inPay) { notify(`${m.name} is linked to ${linked} expense${linked === 1 ? '' : 's'}${inPay ? ' and payments' : ''}. Edit or delete those first.`); return; }
+    if (group.members.length <= 2) { notify('A group must have at least 2 members.'); return; }
+    if (!confirm(`Remove ${m.name} from this group?`)) return;
     patchGroup((g) => ({ ...g, members: g.members.filter((x) => x.id !== m.id) }));
     notify(`${m.name} removed.`);
   }
@@ -85,7 +85,7 @@ export default function App() {
   }
   function editExpense(exp) { setEditing(exp); document.getElementById('expense-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   function deleteExpense(exp) {
-    if (!confirm(`"${exp.title}" delete karna hai?`)) return;
+    if (!confirm(`Delete expense "${exp.title}"?`)) return;
     patchGroup((g) => ({ ...g, expenses: g.expenses.filter((x) => x.id !== exp.id) }));
     if (editing?.id === exp.id) setEditing(null);
     notify('Expense deleted.');
@@ -109,7 +109,7 @@ export default function App() {
       <main id="workspace" className="main">
         <header className="hero"><div><span className="eyebrow">YOUR FRIENDLY EXPENSE COMPANION</span><h2>Good times, <span>fair splits.</span></h2><p>Spend together. Settle up without the awkward math.</p></div><div className="hero-art" aria-hidden="true"><span>✦</span><div className="people">🧑🏻‍🤝‍🧑🏽‍🤝‍🧑🏼</div><span>✧</span></div></header>
         {!group ? (
-          <section className="card empty-state"><div className="group-mark">♧</div><h3>Koi group nahi hai abhi</h3><p>Apna pehla group banao — naam aur members aap decide karo.</p><button className="primary-button" onClick={() => setShowModal(true)}>＋ Create your first group</button></section>
+          <section className="card empty-state"><div className="group-mark">♧</div><h3>No groups yet</h3><p>Create your first group — you choose the name and the members.</p><button className="primary-button" onClick={() => setShowModal(true)}>＋ Create your first group</button></section>
         ) : (
           <>
             <section className="group-card card">
