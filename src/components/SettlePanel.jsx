@@ -10,7 +10,7 @@ export default function SettlePanel({ group, suggestions, nameOf, colorOf, onSet
   function manual(e) {
     e.preventDefault();
     const a = Number(amt);
-    if (!from || !to || from === to || !(a > 0)) return notify('Alag-alag payer/receiver aur valid amount chuno.');
+    if (!from || !to || from === to || !(a > 0)) return notify('Choose two different members and a valid amount.');
     onSettle({ from, to, amount: a });
     setAmt(''); setOpen(false);
   }
@@ -31,7 +31,7 @@ export default function SettlePanel({ group, suggestions, nameOf, colorOf, onSet
           ))}
         </div>
       )}
-      <div className="settled-note"><span>✓</span> {suggestions.length === 0 ? 'Everyone is settled! 🎉' : 'Payment hone par "Mark paid" dabao'}</div>
+      <div className="settled-note"><span>✓</span> {suggestions.length === 0 ? 'Everyone is settled! 🎉' : 'Press "Mark paid" once a payment is made'}</div>
 
       <button className="cancel-button wide" onClick={() => { setOpen((o) => !o); setFrom(group.members[0]?.id || ''); setTo(group.members[1]?.id || ''); }}>{open ? 'Close' : '＋ Record a payment manually'}</button>
       {open && (

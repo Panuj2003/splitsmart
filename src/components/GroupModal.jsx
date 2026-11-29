@@ -16,9 +16,9 @@ export default function GroupModal({ onCreate, onClose }) {
   function submit(e) {
     e.preventDefault();
     const names = members.map((m) => m.trim()).filter(Boolean);
-    if (!name.trim()) return setError('Group ka naam daalo.');
-    if (names.length < 2) return setError('Kam se kam 2 members chahiye.');
-    if (new Set(names.map((n) => n.toLowerCase())).size !== names.length) return setError('Member names unique hone chahiye.');
+    if (!name.trim()) return setError('Please enter a group name.');
+    if (names.length < 2) return setError('Add at least 2 members.');
+    if (new Set(names.map((n) => n.toLowerCase())).size !== names.length) return setError('Member names must be unique.');
     onCreate(name.trim(), names);
   }
   return (

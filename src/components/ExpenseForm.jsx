@@ -35,13 +35,13 @@ export default function ExpenseForm({ group, editing, onSave, onCancel, notify }
 
   function submit(e) {
     e.preventDefault();
-    if (!f.title.trim() || totalP <= 0 || !payer) return notify('Description, valid amount aur payer daalo.');
+    if (!f.title.trim() || totalP <= 0 || !payer) return notify('Enter a description, a valid amount and who paid.');
     const exp = { id: editing?.id, title: f.title.trim(), amount: totalP / 100, paidBy: payer, split: f.mode, date: f.date || today(), participants: [], shares: {} };
     if (f.mode === 'equal') {
-      if (!included.length) return notify('Kam se kam ek member select karo.');
+      if (!included.length) return notify('Select at least one member.');
       exp.participants = included.map((m) => m.id);
     } else {
-      if (diffP !== 0) return notify(`Custom shares ka total ${rupees(f.amount)} hona chahiye (abhi ${rupees(assignedP / 100)}).`);
+      if (diffP !== 0) return notify(`Custom shares must add up to ${rupees(f.amount)} (currently ${rupees(assignedP / 100)}).`);
       exp.shares = Object.fromEntries(members.map((m) => [m.id, toPaise(f.shares[m.id]) / 100]).filter(([, v]) => v > 0));
     }
     onSave(exp);
